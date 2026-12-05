@@ -24,11 +24,16 @@ services:
       - kafka-data:/var/lib/kafka/data
 
   mongodb:
-    image: mongo:7
-    container_name: mongodb
-    ports:
-      - "27017:27017"
-    volumes:
+      spark:
+      image: apache/spark:3.5.0-python3
+      container_name: spark
+      user: root
+      command: ["tail", "-f", "/dev/null"]
+      volumes:
+      - ./actividad3:/opt/scripts
+      depends_on:
+      - kafka-broker-1
+  volumes:
       - mongo-data:/data/db
 
 volumes:

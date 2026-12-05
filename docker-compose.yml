@@ -3,14 +3,14 @@ services:
     image: confluentinc/cp-kafka:latest
     container_name: kafka-broker-1
     environment:
+      KAFKA_KRAFT_MODE: "true"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_NODE_ID: 1
+      CLUSTER_ID: "q1Sh-9_ISia_zwGINzRvyQ"
+
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT"
       KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,INTERNAL://0.0.0.0:29092"
       KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092,INTERNAL://kafka-broker-1:29092"
-      CLUSTER_ID: "q1Sh-9_ISia_zwGINzRvyQ"
-
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
-      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-broker-1:9093"
 
@@ -24,17 +24,22 @@ services:
       - kafka-data:/var/lib/kafka/data
 
   mongodb:
-      spark:
-      image: apache/spark:3.5.0-python3
-      container_name: spark
-      user: root
-      command: ["tail", "-f", "/dev/null"]
-      volumes:
-      - ./actividad3:/opt/scripts
-      depends_on:
-      - kafka-broker-1
-  volumes:
+    image: mongo:7
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
       - mongo-data:/data/db
+
+  spark:
+    image: apache/spark:3.5.0-python3
+    container_name: spark
+    user: root
+    command: ["tail", "-f", "/dev/null"]
+    volumes:
+      - ./actividad3:/opt/scripts
+    depends_on:
+      - kafka-broker-1
 
 volumes:
   kafka-data:
